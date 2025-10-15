@@ -12,7 +12,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ImportService {
-    EmployeeService employeeService = new EmployeeService();
+    private final EmployeeService employeeService;
+
+    public ImportService(EmployeeService employeeService) {
+        this.employeeService = employeeService;
+    }
 
     public ImportSummary importFromCsv(String filePath) {
         List<String> errors = new ArrayList<>();

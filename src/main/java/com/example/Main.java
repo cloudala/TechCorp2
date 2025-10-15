@@ -13,8 +13,8 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         EmployeeService employeeService = new EmployeeService();
-        ImportService importService = new ImportService();
-        ApiService apiService = new ApiService();
+        ImportService importService = new ImportService(employeeService);
+        ApiService apiService = new ApiService(employeeService);
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 

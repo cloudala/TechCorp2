@@ -17,6 +17,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ApiService {
+    private final EmployeeService employeeService;
+
+    public ApiService(EmployeeService employeeService) {
+        this.employeeService = employeeService;
+    }
+
     public List<Employee> fetchEmployeesFromApi(String apiAddress) throws IOException, InterruptedException, ApiException {
         HttpClient httpClient = HttpClient.newHttpClient();
 
@@ -31,7 +37,7 @@ public class ApiService {
         if (response.statusCode() == 200) {
             Gson gson = new Gson();
             JsonArray employeesJson = gson.fromJson(response.body(), JsonArray.class);
-            List<Employee> employees = new ArrayList<>();
+            // List<Employee> employees = new ArrayList<>();
 
             for (JsonElement employeeJson : employeesJson) {
                 JsonObject employeeJsonObject = employeeJson.getAsJsonObject();
@@ -43,9 +49,10 @@ public class ApiService {
                 Position position = Position.PROGRAMISTA;
                 Double salary = 8000.0;
                 Employee employee = new Employee(name, surname, email, company, position, salary);
-                employees.add(employee);
+                // employees.add(employee);
+                employeeService.addEmployee(employee); // Save employees to global list
             }
-            return employees;
+            return employeeService.getAllEmployees();
         } else {
             throw new ApiException("HTTP error: " + response.statusCode());
         }
