@@ -1,6 +1,7 @@
 package com.example.service;
 
 
+import com.example.model.CompanyStatistics;
 import com.example.model.Employee;
 import com.example.model.Position;
 
@@ -22,13 +23,13 @@ public class EmployeeService {
             new Employee("Piotr", "Kaczmarek", "piotr.kaczmarek@othercorp.com", "OtherCorp", Position.PROGRAMISTA, 8000.0),
             new Employee("Katarzyna", "Sikorska", "katarzyna.sikorska@techcorp.com", "TechCorp", Position.STAZYSTA, 3000.0),
             new Employee("Tomasz", "Grabowski", "tomasz.grabowski@othercorp.com", "OtherCorp", Position.WICEPREZES, 18000.0),
-            new Employee("Ewa", "Nowicka", "ewa.nowicka@techcorp.com", "TechCorp", Position.PROGRAMISTA, 8500.0),
+            new Employee("Ewa", "Nowicka", "ewa.nowicka@techcorp.com", "TechCorp", Position.PROGRAMISTA, 850.0),
             new Employee("Michał", "Wojcik", "michal.wojcik@othercorp.com", "OtherCorp", Position.MANAGER, 12000.0),
             new Employee("Paweł", "Lewicki", "pawel.lewicki@othercorp.com", "OtherCorp", Position.PROGRAMISTA, 8500.0),
-            new Employee("Karolina", "Sadowska", "karolina.sadowska@techcorp.com", "TechCorp", Position.STAZYSTA, 3000.0),
+            new Employee("Karolina", "Sadowska", "karolina.sadowska@techcorp.com", "TechCorp", Position.STAZYSTA, 300.0),
             new Employee("Mateusz", "Kowalczyk", "mateusz.kowalczyk@othercorp.com", "OtherCorp", Position.PROGRAMISTA, 8000.0),
             new Employee("Zofia", "Jankowska", "zofia.jankowska@techcorp.com", "TechCorp", Position.MANAGER, 12000.0),
-            new Employee("Łukasz", "Mazur", "lukasz.mazur@othercorp.com", "OtherCorp", Position.WICEPREZES, 18000.0),
+            new Employee("Łukasz", "Mazur", "lukasz.mazur@othercorp.com", "OtherCorp", Position.WICEPREZES, 1800.0),
             new Employee("Natalia", "Pawlak", "natalia.pawlak@techcorp.com", "TechCorp", Position.PROGRAMISTA, 8500.0),
             new Employee("Krzysztof", "Wróblewski", "krzysztof.wroblewski@othercorp.com", "OtherCorp", Position.STAZYSTA, 3000.0),
             new Employee("Monika", "Kwiatkowska", "monika.kwiatkowska@techcorp.com", "TechCorp", Position.PROGRAMISTA, 9000.0)
@@ -81,5 +82,28 @@ public class EmployeeService {
     public Optional<Employee> getEmployeeWithHighestSalary() {
         return employees.stream()
                 .max(Comparator.comparing(employee -> employee.getSalary()));
+    }
+
+    public List<Employee> validateSalaryConsistency() {
+        return employees.stream()
+                .filter(employee -> employee.getSalary() < employee.getPosition().getbaseSalary())
+                .collect(Collectors.toList());
+    }
+
+    public Map<String, CompanyStatistics> getCompanyStatistics() {
+        return employees.stream()
+                .collect(Collectors.groupingBy(Employee::getCompany,
+                        Collectors.collectingAndThen(Collectors.toList(), list -> {
+                            int count = list.size();
+                            double avgSalary = list.stream()
+                                    .mapToDouble(Employee::getSalary)
+                                    .average()
+                                    .orElse(0.0);
+                            String highestPaid = list.stream()
+                                    .max(Comparator.comparingDouble(Employee::getSalary))
+                                    .map(emp -> emp.getName() + " " + emp.getSurname())
+                                    .orElse("N/A");
+                            return new CompanyStatistics(count, avgSalary, highestPaid);
+                        })));
     }
 }

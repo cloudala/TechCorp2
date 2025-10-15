@@ -1,14 +1,20 @@
 package com.example;
 
 import com.example.model.Employee;
+import com.example.model.ImportSummary;
 import com.example.model.Position;
+import com.example.service.ApiService;
 import com.example.service.EmployeeService;
+import com.example.service.ImportService;
 
+import java.util.List;
 import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
         EmployeeService employeeService = new EmployeeService();
+        ImportService importService = new ImportService();
+        ApiService apiService = new ApiService();
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 
@@ -22,6 +28,11 @@ public class Main {
             System.out.println("6. Count employees by position");
             System.out.println("7. Calculate average salary");
             System.out.println("8. Get employee with highest salary");
+            System.out.println("9. Get employees from API");
+            System.out.println("10. Validate salary consistency");
+            System.out.println("11. Get company statistics");
+            System.out.println("12. Import employees from CSV");
+            System.out.println("13. Import employees from broken CSV");
             System.out.println("0. Exit");
             int choice = scanner.nextInt();
             scanner.nextLine(); // consume newline
@@ -70,6 +81,30 @@ public class Main {
                 case 8 -> employeeService.getEmployeeWithHighestSalary()
                         .ifPresentOrElse(employee -> System.out.println("Employee with highest salary: " + employee),
                                 () -> System.out.println("No employees found"));
+                case 9 -> {
+                    String apiAddress = "https://jsonplaceholder.typicode.com/users";
+                    try {
+                        List<Employee> employees = apiService.fetchEmployeesFromApi(apiAddress);
+                        System.out.println(employees);
+                    } catch (Exception e) {
+                        System.out.println("Error fetching employees from API: " + e.getMessage());
+                    }
+                }
+                case 10 -> {
+                    List<Employee> underpaid = employeeService.validateSalaryConsistency();
+                    System.out.println(underpaid);
+                }
+                case 11 -> {
+                    System.out.println(employeeService.getCompanyStatistics());
+                }
+                case 12 -> {
+                    ImportSummary importSummary = importService.importFromCsv("employees.csv");
+                    System.out.println("Import Summary: " + importSummary);
+                }
+                case 13 -> {
+                    ImportSummary importSummary = importService.importFromCsv("employees-broken.csv");
+                    System.out.println("Import Summary: " + importSummary);
+                }
                 case 0 -> running = false;
             }
         }

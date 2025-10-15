@@ -1,4 +1,4 @@
 package com.example.exception;
 
-public class InvalidDataException {
+public class InvalidDataException extends Exception {
 }
