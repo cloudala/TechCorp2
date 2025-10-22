@@ -40,7 +40,15 @@ public class EmployeeService {
         return employees;
     }
 
+    public void clearEmployees() {
+        employees.clear();
+    }
+
     public void addEmployee(Employee employee) {
+        if (employee == null) {
+            throw new NullPointerException("Employee cannot be null");
+        }
+
         if (employees.stream().anyMatch(emp -> emp.getEmail().equalsIgnoreCase(employee.getEmail()))){
             System.out.println("Employee already exists");
         } else {
